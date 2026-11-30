@@ -17,6 +17,14 @@ def _num(v) -> float:
         return 0.0
 
 
+def _store(url: str) -> str:
+    for key, name in [("shopee", "Shopee"), ("shope.ee", "Shopee"), ("aliexpress", "AliExpress"),
+                      ("lazada", "Lazada"), ("amzn", "Amazon"), ("amazon", "Amazon"), ("temu", "Temu")]:
+        if key in url:
+            return name
+    return ""
+
+
 def fetch() -> list[Deal]:
     if not config.MANUAL_CSV.exists():
         return []
@@ -38,6 +46,6 @@ def fetch() -> list[Deal]:
                 original_price=orig,
                 currency=(row.get("currency") or "USD").strip(),
                 discount=discount,
-                source="Manual",
+                source=_store(url),
             ))
     return deals

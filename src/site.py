@@ -9,6 +9,9 @@ from datetime import date
 from . import config
 from .models import Deal
 
+BULAN = ["Januari", "Februari", "Mac", "April", "Mei", "Jun", "Julai", "Ogos",
+         "September", "Oktober", "November", "Disember"]
+
 FONT = ("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;"
         "12..96,600;12..96,800&display=swap")
 
@@ -46,6 +49,7 @@ box-shadow:0 1px 0 var(--line),0 10px 24px -18px rgba(21,25,43,.5);overflow:hidd
 .sticker{position:absolute;top:10px;left:10px;background:var(--sale);color:#fff;font-weight:800;
 font-size:.95rem;padding:6px 9px;border-radius:50%;min-width:52px;min-height:52px;
 display:grid;place-items:center;transform:rotate(-10deg)}
+.noimg .info{padding-top:20px}
 .info{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .info h2{margin:0;font-size:1.02rem;font-weight:600;line-height:1.3}
 .cap{margin:0;color:var(--soft);font-size:.92rem}
@@ -93,6 +97,7 @@ def _card(d: Deal) -> str:
     e = html.escape
     sticker = f"<span class='sticker'>-{d.discount}%</span>" if d.discount else ""
     img = f"<img src='{e(d.image)}' alt='' loading='lazy'>" if d.image else ""
+    pic = f"<div class='pic'>{img}{sticker}</div>" if d.image else ""
     price = ""
     if d.price:
         price = _money(d, d.price)
@@ -101,14 +106,14 @@ def _card(d: Deal) -> str:
         price = f"<div class='tag'>{price}</div>"
     meta = []
     if d.sales:
-        meta.append(f"{d.sales:,} sold")
+        meta.append(f"{d.sales:,} terjual")
     if d.source:
-        meta.append(f"on {e(d.source)}")
+        meta.append(f"di {e(d.source)}")
     meta_html = f"<p class='meta'>{', '.join(meta)}</p>" if meta else ""
-    return (f"<article class='deal'><div class='pic'>{img}{sticker}</div><div class='info'>"
+    return (f"<article class='deal{'' if d.image else ' noimg'}'>{pic}<div class='info'>"
             f"<h2>{e(d.title)}</h2><p class='cap'>{e(d.caption)}</p>{price}{meta_html}"
             f"<a class='go' href='{e(d.url)}' rel='nofollow sponsored noopener' target='_blank'>"
-            f"View deal</a></div></article>")
+            f"Tengok deal</a></div></article>")
 
 
 def _telegram_url() -> str:
@@ -120,35 +125,35 @@ def _page(day: str, deals: list[Deal], days: list[str], is_home: bool) -> str:
     e = html.escape
     tg = _telegram_url()
     dt = date.fromisoformat(day)
-    nice = f"{dt.day} {dt:%B %Y}"  # portable (no %-d on Windows)
-    join = f"<a class='join' href='{e(tg)}'>Join on Telegram</a>" if tg else ""
-    title = config.SITE_TITLE if is_home else f"Deals for {nice} | {config.SITE_TITLE}"
+    nice = f"{dt.day} {BULAN[dt.month - 1]} {dt.year}"
+    join = f"<a class='join' href='{e(tg)}'>Join Telegram</a>" if tg else ""
+    title = config.SITE_TITLE if is_home else f"Deals {nice} | {config.SITE_TITLE}"
     if deals:
         shelf = "\n".join(_card(d) for d in deals)
-        lede = (f"{len(deals)} discounted finds for {nice}, picked from thousands of best-sellers. "
-                "A new shelf goes up every morning.")
+        lede = (f"{len(deals)} pilihan untuk {nice}. Barang berguna dari Shopee, "
+                "dipilih setiap pagi.")
     else:
-        cta = (f"<a class='join' href='{e(tg)}'>Get them on Telegram first</a>" if tg else "")
-        shelf = ("<div class='empty'><span class='tag'>Restocking</span>"
-                 "<h2>The next deals go up at 8am</h2>"
-                 "<p>Every morning we post a fresh set of discounted best-sellers here and on Telegram.</p>"
+        cta = (f"<a class='join' href='{e(tg)}'>Dapatkan dulu di Telegram</a>" if tg else "")
+        shelf = ("<div class='empty'><span class='tag'>Tengah isi rak</span>"
+                 "<h2>Deals baru naik pukul 8 pagi</h2>"
+                 "<p>Setiap pagi kami kongsi barang berguna dan deals Shopee di sini dan di Telegram.</p>"
                  f"{cta}</div>")
-        lede = "Discounted best-sellers, picked every morning and posted here and on Telegram."
+        lede = "Barang berguna dan deals Shopee, dipilih setiap pagi dan dikongsi di sini dan di Telegram."
     chips = "".join(
         f"<li><a href='{d}.html'{' aria-current=\"page\"' if d == day else ''}>"
-        f"{date.fromisoformat(d).day} {date.fromisoformat(d):%b}</a></li>" for d in days[:30])
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+        f"{date.fromisoformat(d).day} {BULAN[date.fromisoformat(d).month - 1][:3]}</a></li>" for d in days[:30])
+    return f"""<!doctype html><html lang="ms"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(lede)}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="{FONT}"><style>{CSS}</style></head><body>
 <div class="bar"><div class="wrap"><a class="logo" href="./">{e(config.SITE_TITLE)}</a>{join}</div></div>
-<header class="hero"><div class="wrap"><h1>Today's shelf</h1><p>{e(lede)}</p></div></header>
+<header class="hero"><div class="wrap"><h1>Rak hari ini</h1><p>{e(lede)}</p></div></header>
 <main class="wrap"><div class="shelf">{shelf}</div>
-<nav class="days" aria-label="Past days"><h3>Earlier shelves</h3><ul>{chips}</ul></nav></main>
-<footer class="wrap">We earn a small commission when you buy through these links, at no extra cost to you.
-Prices and stock change quickly, so check the final price on the store page.</footer>
+<nav class="days" aria-label="Hari sebelum"><h3>Rak sebelum ni</h3><ul>{chips}</ul></nav></main>
+<footer class="wrap">Kami dapat komisen kecil bila anda beli melalui link ini, tanpa kos tambahan untuk anda.
+Harga dan stok cepat berubah, jadi semak harga akhir di Shopee.</footer>
 </body></html>"""
 
 

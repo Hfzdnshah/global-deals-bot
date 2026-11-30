@@ -35,8 +35,8 @@ def select(deals: list[Deal], posted: dict, n: int) -> list[Deal]:
         seen.add(d.id)
         fresh.append(d)
     # Manual deals always go first; API deals must meet the discount threshold
-    manual = [d for d in fresh if d.source == "Manual"]
-    api = [d for d in fresh if d.source != "Manual" and d.discount >= config.MIN_DISCOUNT]
+    manual = [d for d in fresh if d.id.startswith("csv-")]
+    api = [d for d in fresh if not d.id.startswith("csv-") and d.discount >= config.MIN_DISCOUNT]
     api.sort(key=lambda d: (d.discount * 0.6 + d.rating * 0.2 + min(d.sales, 5000) / 50 * 0.2), reverse=True)
     return (manual + api)[:n]
 

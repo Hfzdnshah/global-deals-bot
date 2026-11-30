@@ -58,7 +58,7 @@ ALI_APP_KEY = env("ALI_APP_KEY")
 ALI_APP_SECRET = env("ALI_APP_SECRET")
 ALI_TRACKING_ID = env("ALI_TRACKING_ID")
 ALI_KEYWORDS = env("ALI_KEYWORDS", "gadgets,phone accessories,smart home,kitchen gadgets")
-ALI_CURRENCY = env("ALI_CURRENCY", "USD")
+ALI_CURRENCY = env("ALI_CURRENCY", "MYR")
 
 # --- Shopee Affiliate Open API (Malaysia buyers only) ---
 SHOPEE_APP_ID = env("SHOPEE_APP_ID")
@@ -67,8 +67,8 @@ SHOPEE_ENDPOINT = env("SHOPEE_ENDPOINT", "https://open-api.affiliate.shopee.com.
 SHOPEE_KEYWORDS = env("SHOPEE_KEYWORDS", "gadget,aksesori telefon,peralatan dapur,smart home")
 
 # --- Behaviour ---
-DEALS_PER_DAY = int(env("DEALS_PER_DAY", "8"))
+DEALS_PER_DAY = int(env("DEALS_PER_DAY", "3"))  # raise to 8 once the Shopee API is connected
 MIN_DISCOUNT = int(env("MIN_DISCOUNT", "20"))  # percent
 SITE_URL = env("SITE_URL", "https://hfzdnshah.github.io/global-deals-bot/")
-SITE_TITLE = env("SITE_TITLE", "Daily Global Deals")
+SITE_TITLE = env("SITE_TITLE", "Deals Hari Ini")
 DRY_RUN = env("DRY_RUN", "0") == "1"  # 1 = print instead of posting to Telegram

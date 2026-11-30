@@ -10,10 +10,11 @@ import requests
 from . import config
 from .models import Deal
 
-PROMPT = """You write short, honest social media captions for a global deals channel.
-For each product below, write ONE catchy caption (max 140 characters, 1 emoji max,
-no hashtags, no fake claims, no prices — prices are added separately).
-Also give a short clean product name (max 60 characters).
+PROMPT = """You write short, honest captions for a Malaysian shopping deals channel on Telegram.
+Write in casual Bahasa Melayu as Malaysians actually type it (light English mixing is fine).
+For each product below, write ONE caption (max 140 characters, 1 emoji max) that says
+who it helps or what problem it solves. No hashtags, no fake claims, no prices.
+Also give a short clean product name in Bahasa Melayu (max 60 characters).
 Return ONLY JSON: [{{"id": "...", "name": "...", "caption": "..."}}, ...]
 
 Products:
@@ -97,5 +98,5 @@ def write_captions(deals: list[Deal]) -> str:
 def _fallback(deals: list[Deal]) -> None:
     for d in deals:
         if not d.caption:
-            d.caption = (f"🔥 {d.discount}% off today" if d.discount else "🔥 Today's pick")
+            d.caption = (f"🔥 Diskaun {d.discount}% hari ni" if d.discount else "🔥 Pilihan hari ni")
         d.title = d.title[:80]

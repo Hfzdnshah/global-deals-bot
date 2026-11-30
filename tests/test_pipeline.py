@@ -4,7 +4,7 @@ from src.sources import aliexpress
 
 
 def _deal(i, discount=50, source="AliExpress"):
-    return Deal(id=f"x{i}", title=f"Item {i}", url=f"https://s.click.example/{i}",
+    return Deal(id=f"csv-{i}" if source == "Manual" else f"x{i}", title=f"Item {i}", url=f"https://s.click.example/{i}",
                 price=5, original_price=10, discount=discount, source=source)
 
 
@@ -28,7 +28,7 @@ def test_parse_products():
 def test_select_dedupes_and_filters():
     deals = [_deal(1), _deal(1), _deal(2, discount=5), _deal(3), _deal(4, discount=0, source="Manual")]
     chosen = main.select(deals, posted={"x3": 0}, n=10)
-    assert [d.id for d in chosen] == ["x4", "x1"]
+    assert [d.id for d in chosen] == ["csv-4", "x1"]
 
 
 def test_format_escapes_html():

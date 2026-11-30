@@ -29,16 +29,16 @@ def format_deal(d: Deal) -> str:
     if d.rating and d.source == "Shopee":
         extras.append(f"⭐ {d.rating / 20:.1f}/5")
     elif d.rating:
-        extras.append(f"⭐ {d.rating}% positive")
+        extras.append(f"⭐ {d.rating}% rating positif")
     if d.sales:
-        extras.append(f"🛒 {d.sales:,} sold")
+        extras.append(f"🛒 {d.sales:,} terjual")
     lines = [f"<b>{e(d.title)}</b>", e(d.caption), price, " · ".join(extras),
-             "<i>#ad — affiliate link, price may change</i>"]
+             "<i>#iklan: link affiliate, harga boleh berubah</i>"]
     return "\n".join(l for l in lines if l)
 
 
 def post_deal(d: Deal) -> None:
-    button = {"inline_keyboard": [[{"text": "🛍 View deal", "url": d.url}]]}
+    button = {"inline_keyboard": [[{"text": "🛍 Tengok deal", "url": d.url}]]}
     text = format_deal(d)
     if config.DRY_RUN:
         print(f"[DRY RUN] would post:\n{text}\n-> {d.url}\n")
