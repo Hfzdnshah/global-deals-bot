@@ -13,8 +13,11 @@ from .models import Deal
 PROMPT = """You write short, honest captions for a Malaysian shopping deals channel on Telegram.
 Write in casual Bahasa Melayu as Malaysians actually type it (light English mixing is fine).
 For each product below, write ONE caption (max 140 characters, 1 emoji max) that says
-who it helps or what problem it solves. No hashtags, no fake claims, no prices.
-Also give a short clean product name in Bahasa Melayu (max 60 characters).
+who it helps or what problem it solves. No hashtags, no prices.
+Never invent product features, specs or health promises (e.g. "anti-bocor", "kalis air",
+"kaki tak sakit") unless those words appear in the product title. Talk about the need instead.
+Also give a short clean product name in Bahasa Melayu (max 60 characters), using only
+facts from the title.
 Return ONLY JSON: [{{"id": "...", "name": "...", "caption": "..."}}, ...]
 
 Products:
