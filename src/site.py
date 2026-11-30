@@ -152,8 +152,7 @@ def _page(day: str, deals: list[Deal], days: list[str], is_home: bool) -> str:
 <header class="hero"><div class="wrap"><h1>Rak hari ini</h1><p>{e(lede)}</p></div></header>
 <main class="wrap"><div class="shelf">{shelf}</div>
 <nav class="days" aria-label="Hari sebelum"><h3>Rak sebelum ni</h3><ul>{chips}</ul></nav></main>
-<footer class="wrap">Kami dapat komisen kecil bila anda beli melalui link ini, tanpa kos tambahan untuk anda.
-Harga dan stok cepat berubah, jadi semak harga akhir di Shopee.</footer>
+<footer class="wrap">Harga dan stok cepat berubah, jadi semak harga akhir di Shopee.</footer>
 </body></html>"""
 
 

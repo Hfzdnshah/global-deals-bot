@@ -32,8 +32,7 @@ def format_deal(d: Deal) -> str:
         extras.append(f"⭐ {d.rating}% rating positif")
     if d.sales:
         extras.append(f"🛒 {d.sales:,} terjual")
-    lines = [f"<b>{e(d.title)}</b>", e(d.caption), price, " · ".join(extras),
-             "<i>#iklan: link affiliate, harga boleh berubah</i>"]
+    lines = [f"<b>{e(d.title)}</b>", e(d.caption), price, " · ".join(extras)]
     return "\n".join(l for l in lines if l)
 
 
@@ -50,8 +49,10 @@ def post_deal(d: Deal) -> None:
             return
         except RuntimeError:
             pass  # bad image URL -> fall back to text
-    _call("sendMessage", chat_id=config.TELEGRAM_CHANNEL_ID, text=text,
-          parse_mode="HTML", reply_markup=button)
+    # No image of our own: let Telegram build a big link preview (photo + product name) from Shopee
+    _call("sendMessage", chat_id=config.TELEGRAM_CHANNEL_ID, text=text, parse_mode="HTML",
+          reply_markup=button,
+          link_preview_options={"url": d.url, "prefer_large_media": True, "show_above_text": True})
 
 
 def post_deals(deals: list[Deal]) -> int:
