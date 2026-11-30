@@ -39,7 +39,11 @@ def _clean_token(raw: str) -> str:
 
 
 TELEGRAM_BOT_TOKEN = _clean_token(env("TELEGRAM_BOT_TOKEN"))
-TELEGRAM_CHANNEL_ID = "".join(env("TELEGRAM_CHANNEL_ID").split())      # e.g. @mydealschannel
+TELEGRAM_CHANNEL_ID = "".join(env("TELEGRAM_CHANNEL_ID").split())
+for _prefix in ("https://t.me/", "http://t.me/", "t.me/"):
+    TELEGRAM_CHANNEL_ID = TELEGRAM_CHANNEL_ID.removeprefix(_prefix)
+if TELEGRAM_CHANNEL_ID and TELEGRAM_CHANNEL_ID[0] not in "@-":
+    TELEGRAM_CHANNEL_ID = "@" + TELEGRAM_CHANNEL_ID  # "mychannel" -> "@mychannel"      # e.g. @mydealschannel
 TELEGRAM_ADMIN_CHAT_ID = "".join(env("TELEGRAM_ADMIN_CHAT_ID").split())  # your personal chat id (daily report)
 
 # --- AI (free tiers) ---
