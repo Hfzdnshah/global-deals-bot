@@ -163,9 +163,10 @@ def build(today: list[Deal]) -> str:
     day = date.today().isoformat()
     archive_file = config.DATA_DIR / "archive.json"
     archive = json.loads(archive_file.read_text()) if archive_file.exists() else {}
-    # Don't wipe a day that already has deals with an empty re-run
-    if today or day not in archive:
-        archive[day] = [d.to_dict() for d in today]
+    # A second run on the same day adds to that day's shelf instead of replacing it
+    existing = archive.get(day, [])
+    ids = {x["id"] for x in existing}
+    archive[day] = existing + [d.to_dict() for d in today if d.id not in ids]
     archive = dict(sorted(archive.items(), reverse=True)[:60])  # keep 60 days
     archive_file.write_text(json.dumps(archive, indent=1))
 

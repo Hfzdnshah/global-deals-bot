@@ -79,3 +79,13 @@ def test_card_render(tmp_path, monkeypatch):
     d = _deal(1)
     d.title, d.caption, d.currency, d.source = "Laptop stand untuk kurangkan sakit leher", "Sesuai untuk kerja lama 💻", "MYR", "Shopee"
     assert cards.make_cards([d]) == 1 and (tmp_path / d.card).stat().st_size > 1000
+
+
+def test_same_day_runs_append(tmp_path, monkeypatch):
+    import json
+    monkeypatch.setattr(site.config, "DOCS_DIR", tmp_path / "docs")
+    monkeypatch.setattr(site.config, "DATA_DIR", tmp_path)
+    site.build([_deal(1)])
+    site.build([_deal(2)])
+    day = max(json.loads((tmp_path / "archive.json").read_text()).items())
+    assert [x["id"] for x in day[1]] == ["x1", "x2"]
