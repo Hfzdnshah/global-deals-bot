@@ -89,3 +89,10 @@ def test_same_day_runs_append(tmp_path, monkeypatch):
     site.build([_deal(2)])
     day = max(json.loads((tmp_path / "archive.json").read_text()).items())
     assert [x["id"] for x in day[1]] == ["x1", "x2"]
+
+
+def test_low_stock_warning():
+    stats = {"steps": [], "posted": 3, "ai": "Gemini", "page": "x", "stock": 2, "has_api": False}
+    assert "Link tinggal: 2" in main.report(stats, None, 1)
+    stats["stock"] = 50
+    assert "Link tinggal" not in main.report(stats, None, 1)

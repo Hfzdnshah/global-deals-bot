@@ -59,6 +59,10 @@ def run() -> dict:
     posted = load_posted()
     chosen = select(deals, posted, config.DEALS_PER_DAY)
     stats["chosen"] = len(chosen)
+    picked = {d.id for d in chosen}
+    stats["stock"] = len({d.id for d in deals if d.id.startswith("csv-")
+                          and d.id not in posted and d.id not in picked})
+    stats["has_api"] = any(not d.id.startswith("csv-") for d in deals)
 
     # 3. AI CAPTIONS
     stats["ai"] = ai.write_captions(chosen)
@@ -101,8 +105,13 @@ def report(stats: dict | None, error: str | None, seconds: float) -> str:
         f"📣 Channel: https://t.me/{channel.lstrip('@')}" if channel.startswith("@") else "",
         f"⏱ {seconds:.0f}s",
     ]
+    stock = stats.get("stock", 0)
+    if not stats.get("has_api") and stock < config.DEALS_PER_DAY * 2:
+        days = stock // max(config.DEALS_PER_DAY, 1)
+        lines.append(f"\n🔔 <b>Link tinggal: {stock}</b> (cukup {days} hari). "
+                     "Hantar link Shopee baru (Product Offer → Custom Link).")
     if stats["posted"] == 0:
-        lines.append("\nTip: add affiliate links to data/deals.csv or finish AliExpress API setup.")
+        lines.append("\nTip: tambah link affiliate dalam data/deals.csv.")
     return "\n".join(l for l in lines if l is not None)
 
 
