@@ -51,6 +51,9 @@ GEMINI_API_KEY = env("GEMINI_API_KEY")
 # Comma-separated, tried in order (model IDs change often; a retired/rate-limited one is skipped)
 GEMINI_MODELS = [m.strip() for m in env("GEMINI_MODEL", "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash").split(",") if m.strip()]
 GROQ_API_KEY = env("GROQ_API_KEY")
+# GitHub Models: free LLM API using the workflow's own GITHUB_TOKEN (no signup, no key)
+GITHUB_TOKEN = env("GITHUB_TOKEN")
+GITHUB_MODEL = env("GITHUB_MODEL", "openai/gpt-4o-mini")
 GROQ_MODEL = env("GROQ_MODEL", "llama-3.3-70b-versatile")
 
 # --- AliExpress Affiliate (Portals) API ---

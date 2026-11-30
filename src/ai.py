@@ -65,6 +65,18 @@ def _groq(prompt: str) -> str:
     return r.json()["choices"][0]["message"]["content"]
 
 
+def _github_models(prompt: str) -> str:
+    r = requests.post(
+        "https://models.github.ai/inference/chat/completions",
+        headers={"Authorization": f"Bearer {config.GITHUB_TOKEN}"},
+        json={"model": config.GITHUB_MODEL, "temperature": 0.8,
+              "messages": [{"role": "user", "content": prompt}]},
+        timeout=60,
+    )
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
 def write_captions(deals: list[Deal]) -> str:
     """Fills deal.caption in place. Returns which engine was used (for the report)."""
     if not deals:
@@ -75,6 +87,8 @@ def write_captions(deals: list[Deal]) -> str:
     engines = []
     if config.GEMINI_API_KEY:
         engines.append(("Gemini", _gemini))
+    if config.GITHUB_TOKEN:
+        engines.append(("GitHub Models", _github_models))
     if config.GROQ_API_KEY:
         engines.append(("Groq", _groq))
 
