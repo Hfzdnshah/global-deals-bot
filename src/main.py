@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 from . import ai, config, site, telegram
 from .models import Deal
-from .sources import aliexpress, manual_csv
+from .sources import aliexpress, manual_csv, shopee
 
 
 def load_posted() -> dict:
@@ -46,7 +46,7 @@ def run() -> dict:
     deals: list[Deal] = []
 
     # 1. FETCH (each source is independent; one failing doesn't kill the run)
-    for name, fn in [("AliExpress", aliexpress.fetch), ("Manual CSV", manual_csv.fetch)]:
+    for name, fn in [("AliExpress", aliexpress.fetch), ("Shopee", shopee.fetch), ("Manual CSV", manual_csv.fetch)]:
         try:
             got = fn()
             deals += got

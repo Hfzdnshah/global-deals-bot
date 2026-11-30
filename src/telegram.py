@@ -21,11 +21,14 @@ def _call(method: str, **payload) -> dict:
 
 def format_deal(d: Deal) -> str:
     e = html.escape
-    price = f"<b>{d.currency} {d.price:.2f}</b>" if d.price else ""
+    sym = "RM" if d.currency == "MYR" else d.currency + " "
+    price = f"<b>{sym}{d.price:.2f}</b>" if d.price else ""
     if d.original_price > d.price > 0:
         price += f"  <s>{d.original_price:.2f}</s>  (-{d.discount}%)"
     extras = []
-    if d.rating:
+    if d.rating and d.source == "Shopee":
+        extras.append(f"⭐ {d.rating / 20:.1f}/5")
+    elif d.rating:
         extras.append(f"⭐ {d.rating}% positive")
     if d.sales:
         extras.append(f"🛒 {d.sales:,} sold")

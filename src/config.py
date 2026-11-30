@@ -60,6 +60,12 @@ ALI_TRACKING_ID = env("ALI_TRACKING_ID")
 ALI_KEYWORDS = env("ALI_KEYWORDS", "gadgets,phone accessories,smart home,kitchen gadgets")
 ALI_CURRENCY = env("ALI_CURRENCY", "USD")
 
+# --- Shopee Affiliate Open API (Malaysia buyers only) ---
+SHOPEE_APP_ID = env("SHOPEE_APP_ID")
+SHOPEE_SECRET = env("SHOPEE_SECRET")
+SHOPEE_ENDPOINT = env("SHOPEE_ENDPOINT", "https://open-api.affiliate.shopee.com.my/graphql")
+SHOPEE_KEYWORDS = env("SHOPEE_KEYWORDS", "gadget,aksesori telefon,peralatan dapur,smart home")
+
 # --- Behaviour ---
 DEALS_PER_DAY = int(env("DEALS_PER_DAY", "8"))
 MIN_DISCOUNT = int(env("MIN_DISCOUNT", "20"))  # percent

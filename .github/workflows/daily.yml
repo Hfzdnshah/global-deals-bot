@@ -44,6 +44,9 @@ jobs:
           ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
           ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          SHOPEE_KEYWORDS: ${{ vars.SHOPEE_KEYWORDS }}
           # Optional tuning (Settings > Secrets and variables > Actions > Variables)
           ALI_KEYWORDS: ${{ vars.ALI_KEYWORDS }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}

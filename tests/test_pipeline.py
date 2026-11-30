@@ -61,3 +61,13 @@ def test_token_cleanup():
     from src.config import _clean_token
     tok = "123456789:AAH" + "x" * 32
     assert _clean_token(f"Use this token to access the HTTP API:\n{tok} ") == tok
+
+
+def test_shopee_parse():
+    from src.sources import shopee
+    data = {"data": {"productOfferV2": {"nodes": [
+        {"itemId": 9, "productName": "Air Fryer 5L", "priceMin": "79.00", "priceDiscountRate": 50,
+         "ratingStar": "4.8", "sales": 3200, "imageUrl": "https://cf.shopee/x.jpg", "offerLink": "https://s.shopee.com.my/abc"}]}}}
+    d = shopee.parse(data)[0]
+    assert d.currency == "MYR" and d.original_price == 158.0 and d.rating == 96
+    assert "RM79.00" in telegram.format_deal(d) and "4.8/5" in telegram.format_deal(d)
