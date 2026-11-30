@@ -49,3 +49,9 @@ def test_report_formats():
     stats = {"steps": ["AliExpress: 3 found"], "posted": 3, "ai": "Gemini", "page": "https://x/2026-01-01.html"}
     assert "SUCCESS" in main.report(stats, None, 5)
     assert "FAILED" in main.report(None, "Traceback boom", 5)
+
+
+def test_empty_env_uses_default(monkeypatch):
+    from src import config
+    monkeypatch.setenv("DEALS_PER_DAY", "")
+    assert config.env("DEALS_PER_DAY", "8") == "8"

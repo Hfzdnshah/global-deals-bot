@@ -27,8 +27,17 @@ def _extract_json(text: str) -> list:
 
 
 def _gemini(prompt: str) -> str:
-    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-           f"{config.GEMINI_MODEL}:generateContent")
+    last_error = None
+    for model in config.GEMINI_MODELS:
+        try:
+            return _gemini_model(model, prompt)
+        except requests.HTTPError as e:  # 404 retired model / 429 quota -> next model
+            last_error = e
+    raise RuntimeError(f"all Gemini models failed, last: {last_error}")
+
+
+def _gemini_model(model: str, prompt: str) -> str:
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     r = requests.post(
         url,
         headers={"x-goog-api-key": config.GEMINI_API_KEY},

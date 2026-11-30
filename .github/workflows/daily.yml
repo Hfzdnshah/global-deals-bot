@@ -38,6 +38,7 @@ jobs:
           ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
           # Optional tuning (Settings > Secrets and variables > Actions > Variables)
           ALI_KEYWORDS: ${{ vars.ALI_KEYWORDS }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           DEALS_PER_DAY: ${{ vars.DEALS_PER_DAY }}
           MIN_DISCOUNT: ${{ vars.MIN_DISCOUNT }}
           SITE_URL: ${{ vars.SITE_URL }}

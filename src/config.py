@@ -26,7 +26,8 @@ _load_dotenv()
 
 
 def env(name: str, default: str = "") -> str:
-    return os.environ.get(name, default).strip()
+    # GitHub Actions passes unset secrets/variables as "" -> treat empty as "use default"
+    return os.environ.get(name, "").strip() or default
 
 
 # --- Telegram ---
@@ -36,7 +37,8 @@ TELEGRAM_ADMIN_CHAT_ID = env("TELEGRAM_ADMIN_CHAT_ID")  # your personal chat id 
 
 # --- AI (free tiers) ---
 GEMINI_API_KEY = env("GEMINI_API_KEY")
-GEMINI_MODEL = env("GEMINI_MODEL", "gemini-flash-latest")
+# Comma-separated, tried in order (model IDs change often; a retired/rate-limited one is skipped)
+GEMINI_MODELS = [m.strip() for m in env("GEMINI_MODEL", "gemini-flash-lite-latest,gemini-flash-latest,gemini-2.5-flash").split(",") if m.strip()]
 GROQ_API_KEY = env("GROQ_API_KEY")
 GROQ_MODEL = env("GROQ_MODEL", "llama-3.3-70b-versatile")
 
