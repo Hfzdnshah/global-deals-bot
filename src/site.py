@@ -96,8 +96,9 @@ def _money(d: Deal, value: float) -> str:
 def _card(d: Deal) -> str:
     e = html.escape
     sticker = f"<span class='sticker'>-{d.discount}%</span>" if d.discount else ""
-    img = f"<img src='{e(d.image)}' alt='' loading='lazy'>" if d.image else ""
-    pic = f"<div class='pic'>{img}{sticker}</div>" if d.image else ""
+    src = d.image or d.card
+    img = f"<img src='{e(src)}' alt='' loading='lazy'>" if src else ""
+    pic = f"<div class='pic'>{img}{'' if d.card and not d.image else sticker}</div>" if src else ""
     price = ""
     if d.price:
         price = _money(d, d.price)
@@ -110,7 +111,7 @@ def _card(d: Deal) -> str:
     if d.source:
         meta.append(f"di {e(d.source)}")
     meta_html = f"<p class='meta'>{', '.join(meta)}</p>" if meta else ""
-    return (f"<article class='deal{'' if d.image else ' noimg'}'>{pic}<div class='info'>"
+    return (f"<article class='deal{'' if src else ' noimg'}'>{pic}<div class='info'>"
             f"<h2>{e(d.title)}</h2><p class='cap'>{e(d.caption)}</p>{price}{meta_html}"
             f"<a class='go' href='{e(d.url)}' rel='nofollow sponsored noopener' target='_blank'>"
             f"Tengok deal</a></div></article>")
@@ -174,6 +175,10 @@ def build(today: list[Deal]) -> str:
         (config.DOCS_DIR / f"{d}.html").write_text(_page(d, deals, days, False), encoding="utf-8")
     for f in config.DOCS_DIR.glob("20*.html"):  # drop pages older than the archive window
         if f.stem not in archive:
+            f.unlink()
+    used = {x.get("card") for v in archive.values() for x in v}
+    for f in (config.DOCS_DIR / "img").glob("*.png"):  # drop cards no page uses any more
+        if f"img/{f.name}" not in used:
             f.unlink()
 
     (config.DOCS_DIR / "index.html").write_text(

@@ -9,7 +9,7 @@ import time
 import traceback
 from datetime import datetime, timezone
 
-from . import ai, config, site, telegram
+from . import ai, cards, config, site, telegram
 from .models import Deal
 from .sources import aliexpress, manual_csv, shopee
 
@@ -62,6 +62,10 @@ def run() -> dict:
 
     # 3. AI CAPTIONS
     stats["ai"] = ai.write_captions(chosen)
+
+    # 3b. Draw a branded card for deals without a product photo
+    if chosen:
+        stats["steps"].append(f"Cards drawn: {cards.make_cards(chosen)}")
 
     # 4a. PUBLISH to Telegram channel
     stats["posted"] = telegram.post_deals(chosen) if chosen else 0

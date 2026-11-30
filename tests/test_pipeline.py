@@ -71,3 +71,11 @@ def test_shopee_parse():
     d = shopee.parse(data)[0]
     assert d.currency == "MYR" and d.original_price == 158.0 and d.rating == 96
     assert "RM79.00" in telegram.format_deal(d) and "4.8/5" in telegram.format_deal(d)
+
+
+def test_card_render(tmp_path, monkeypatch):
+    from src import cards
+    monkeypatch.setattr(cards.config, "DOCS_DIR", tmp_path)
+    d = _deal(1)
+    d.title, d.caption, d.currency, d.source = "Laptop stand untuk kurangkan sakit leher", "Sesuai untuk kerja lama 💻", "MYR", "Shopee"
+    assert cards.make_cards([d]) == 1 and (tmp_path / d.card).stat().st_size > 1000

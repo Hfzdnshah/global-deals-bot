@@ -15,6 +15,7 @@ class Deal:
     sales: int = 0
     source: str = ""
     caption: str = ""        # filled by AI
+    card: str = ""           # docs-relative path of a drawn card when there is no photo
     tags: list = field(default_factory=list)
 
     def to_dict(self) -> dict:
