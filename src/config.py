@@ -1,5 +1,6 @@
 """All settings come from environment variables (GitHub Secrets in production, .env locally)."""
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,9 +32,15 @@ def env(name: str, default: str = "") -> str:
 
 
 # --- Telegram ---
-TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
-TELEGRAM_CHANNEL_ID = env("TELEGRAM_CHANNEL_ID")      # e.g. @mydealschannel
-TELEGRAM_ADMIN_CHAT_ID = env("TELEGRAM_ADMIN_CHAT_ID")  # your personal chat id (daily report)
+def _clean_token(raw: str) -> str:
+    """Accepts a token pasted with extra text/spaces (e.g. the whole BotFather line)."""
+    m = re.search(r"\d{6,}:[A-Za-z0-9_-]{30,}", raw)
+    return m.group(0) if m else raw
+
+
+TELEGRAM_BOT_TOKEN = _clean_token(env("TELEGRAM_BOT_TOKEN"))
+TELEGRAM_CHANNEL_ID = "".join(env("TELEGRAM_CHANNEL_ID").split())      # e.g. @mydealschannel
+TELEGRAM_ADMIN_CHAT_ID = "".join(env("TELEGRAM_ADMIN_CHAT_ID").split())  # your personal chat id (daily report)
 
 # --- AI (free tiers) ---
 GEMINI_API_KEY = env("GEMINI_API_KEY")

@@ -55,3 +55,9 @@ def test_empty_env_uses_default(monkeypatch):
     from src import config
     monkeypatch.setenv("DEALS_PER_DAY", "")
     assert config.env("DEALS_PER_DAY", "8") == "8"
+
+
+def test_token_cleanup():
+    from src.config import _clean_token
+    tok = "123456789:AAH" + "x" * 32
+    assert _clean_token(f"Use this token to access the HTTP API:\n{tok} ") == tok
