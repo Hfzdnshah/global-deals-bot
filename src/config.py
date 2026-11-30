@@ -1,0 +1,55 @@
+"""All settings come from environment variables (GitHub Secrets in production, .env locally)."""
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+DOCS_DIR = ROOT / "docs"  # served by GitHub Pages
+POSTED_FILE = DATA_DIR / "posted.json"
+MANUAL_CSV = DATA_DIR / "deals.csv"
+
+
+def _load_dotenv() -> None:
+    """Tiny .env loader for local runs (no extra dependency)."""
+    env_file = ROOT / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+
+
+def env(name: str, default: str = "") -> str:
+    return os.environ.get(name, default).strip()
+
+
+# --- Telegram ---
+TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHANNEL_ID = env("TELEGRAM_CHANNEL_ID")      # e.g. @mydealschannel
+TELEGRAM_ADMIN_CHAT_ID = env("TELEGRAM_ADMIN_CHAT_ID")  # your personal chat id (daily report)
+
+# --- AI (free tiers) ---
+GEMINI_API_KEY = env("GEMINI_API_KEY")
+GEMINI_MODEL = env("GEMINI_MODEL", "gemini-flash-latest")
+GROQ_API_KEY = env("GROQ_API_KEY")
+GROQ_MODEL = env("GROQ_MODEL", "llama-3.3-70b-versatile")
+
+# --- AliExpress Affiliate (Portals) API ---
+ALI_APP_KEY = env("ALI_APP_KEY")
+ALI_APP_SECRET = env("ALI_APP_SECRET")
+ALI_TRACKING_ID = env("ALI_TRACKING_ID")
+ALI_KEYWORDS = env("ALI_KEYWORDS", "gadgets,phone accessories,smart home,kitchen gadgets")
+ALI_CURRENCY = env("ALI_CURRENCY", "USD")
+
+# --- Behaviour ---
+DEALS_PER_DAY = int(env("DEALS_PER_DAY", "8"))
+MIN_DISCOUNT = int(env("MIN_DISCOUNT", "20"))  # percent
+SITE_URL = env("SITE_URL", "https://hfzdnshah.github.io/global-deals-bot/")
+SITE_TITLE = env("SITE_TITLE", "Daily Global Deals")
+DRY_RUN = env("DRY_RUN", "0") == "1"  # 1 = print instead of posting to Telegram

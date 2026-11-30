@@ -1,0 +1,51 @@
+from src import main, site, telegram
+from src.models import Deal
+from src.sources import aliexpress
+
+
+def _deal(i, discount=50, source="AliExpress"):
+    return Deal(id=f"x{i}", title=f"Item {i}", url=f"https://s.click.example/{i}",
+                price=5, original_price=10, discount=discount, source=source)
+
+
+def test_sign_is_stable():
+    sig = aliexpress.sign({"b": "2", "a": "1"}, "secret")
+    assert sig == aliexpress.sign({"a": "1", "b": "2"}, "secret")
+    assert len(sig) == 64 and sig.isupper()
+
+
+def test_parse_products():
+    data = {"aliexpress_affiliate_hotproduct_query_response": {"resp_result": {"result": {"products": {"product": [
+        {"product_id": 1, "product_title": "USB-C Cable", "promotion_link": "https://s.click.aliexpress.com/e/abc",
+         "target_sale_price": "2.50", "target_original_price": "5.00", "discount": "50%", "evaluate_rate": "96.5%",
+         "lastest_volume": 1200, "target_sale_price_currency": "USD"},
+        {"product_id": 2, "product_title": "no link"},
+    ]}}}}}
+    deals = aliexpress.parse_products(data)
+    assert len(deals) == 1 and deals[0].discount == 50 and deals[0].rating == 96 and deals[0].sales == 1200
+
+
+def test_select_dedupes_and_filters():
+    deals = [_deal(1), _deal(1), _deal(2, discount=5), _deal(3), _deal(4, discount=0, source="Manual")]
+    chosen = main.select(deals, posted={"x3": 0}, n=10)
+    assert [d.id for d in chosen] == ["x4", "x1"]
+
+
+def test_format_escapes_html():
+    d = _deal(1)
+    d.title = "<b>bad</b>"
+    assert "&lt;b&gt;" in telegram.format_deal(d)
+
+
+def test_site_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(site.config, "DOCS_DIR", tmp_path / "docs")
+    monkeypatch.setattr(site.config, "DATA_DIR", tmp_path)
+    url = site.build([_deal(1)])
+    assert url.endswith(".html")
+    assert "Item 1" in (tmp_path / "docs" / "index.html").read_text()
+
+
+def test_report_formats():
+    stats = {"steps": ["AliExpress: 3 found"], "posted": 3, "ai": "Gemini", "page": "https://x/2026-01-01.html"}
+    assert "SUCCESS" in main.report(stats, None, 5)
+    assert "FAILED" in main.report(None, "Traceback boom", 5)
